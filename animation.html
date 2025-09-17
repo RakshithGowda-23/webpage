@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Do You Love Me?</title>
+  <style>
+    #yesClickersList {
+      margin-top: 15px;
+      color: #5b2b32;
+      font-size: 0.95rem;
+      max-height: 120px;
+      overflow-y: auto;
+      background: #fff0f3;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: left;
+      border: 1px solid #faa2b7;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
+    }
+    #heartsContainer {
+      pointer-events: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 99;
+      overflow: hidden;
+    }
+    .heart {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      animation: fallHeart 2.8s linear forwards;
+      opacity: 0.92;
+    }
+    .heart svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    @keyframes fallHeart {
+      0% {
+        transform: translateY(-40px) scale(0.7) rotate(-12deg);
+        opacity: 0.6;
+      }
+      10% {
+        opacity: 1;
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) scale(1.1) rotate(16deg);
+        opacity: 0.15;
+      }
+    }
+    #nameOverlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #faf0f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 10;
+    }
+    #nameOverlay input[type="text"] {
+      padding: 12px 20px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 20px;
+      width: 250px;
+      text-align: center;
+    }
+    #nameOverlay button {
+      font-size: 1.2rem;
+      padding: 12px 24px;
+      background: #fa86b4;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+    }
+    #nameOverlay button:hover {
+      background-color: #e85a90;
+    }
+    #mainContent {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    h1 {
+      color: #a94442;
+      margin-bottom: 40px;
+    }
+    .button-group {
+      display: flex;
+      gap: 30px;
+      position: relative;
+    }
+    button.yes-btn {
+      padding: 16px 32px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: box-shadow 0.3s;
+      background: #fa86b4;
+      color: white;
+      box-shadow: 0 6px 12px #fa86b455;
+      position: relative;
+    }
+    button.no-btn {
+      padding: 16px 32px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: box-shadow 0.3s;
+      background: #eef8ff;
+      color: #135491;
+      box-shadow: 0 6px 12px #a5cdf9;
+      position: absolute;
+    }
+    .hidden {
+      display: none;
+    }
+    .center {
+      position: relative;
+      width: 450px;
+      height: 130px;
+    }
+    #thankSticker {
+      margin: 0 auto;
+      display: block;
+      max-width: 210px;
+      height: 130px;
+      margin-bottom: 12px;
+      pointer-events: none;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px #fa86b455;
+    }
+    #thanksMsg {
+      margin-top: 30px;
+      color: #8a2838;
+      text-align: center;
+      max-width: 380px;
+      word-wrap: break-word;
+      position: relative;
+    }
+    #welcomeMsg {
+      margin-bottom: 40px;
+      color: #7a2b3c;
+      font-weight: 600;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="heartsContainer"></div>
+  <div id="nameOverlay">
+    <h2>Please enter your name to continue:</h2>
+    <input type="text" id="userNameInput" placeholder="Your name" autofocus autocomplete="off" />
+    <button id="submitNameBtn" type="button">Submit</button>
+  </div>
+  <div id="mainContent" class="hidden">
+    <h1>Do you love me 👀?</h1>
+    <div id="welcomeMsg"></div>
+    <div class="center">
+      <div class="button-group">
+        <button class="yes-btn" id="yesBtn">Yes</button>
+        <button class="no-btn" id="noBtn">No</button>
+      </div>
+    </div>
+    <div id="thanksMsg" class="hidden">
+      <!-- Realistic animated sticker above thank you -->
+      <div id="stickerArea"></div>
+      <h2 id="finalMsg"></h2>
+      <p id="clickCountMsg"></p>
+      <div id="yesClickersList" class="hidden"></div>
+      <button id="resetBtn" type="button" style="margin-top:24px; padding:10px 22px; border-radius:15px; border:none; background:#ee9ca7; color:white;">Next Visitor</button>
+    </div>
+  </div>
+
+  <script>
+    // Set creatorName only if you want yes clickers list for creator
+    const creatorName = 'R Loves N';
+
+    const nameOverlay = document.getElementById('nameOverlay');
+    const userNameInput = document.getElementById('userNameInput');
+    const submitNameBtn = document.getElementById('submitNameBtn');
+    const mainContent = document.getElementById('mainContent');
+    const welcomeMsg = document.getElementById('welcomeMsg');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const thanksMsg = document.getElementById('thanksMsg');
+    const finalMsg = document.getElementById('finalMsg');
+    const clickCountMsg = document.getElementById('clickCountMsg');
+    const yesClickersList = document.getElementById('yesClickersList');
+    const centerDiv = document.querySelector('.center');
+    const resetBtn = document.getElementById('resetBtn');
+    const heartsContainer = document.getElementById('heartsContainer');
+    const stickerArea = document.getElementById('stickerArea');
+    let visitorName = '';
+
+    function setNoBtnPosition() {
+      noBtn.style.top = '0px';
+      noBtn.style.left = '280px';
+    }
+
+    function showNameOverlay() {
+      userNameInput.value = '';
+      nameOverlay.style.display = 'flex';
+      mainContent.classList.add('hidden');
+      thanksMsg.classList.add('hidden');
+      centerDiv.classList.remove('hidden');
+      welcomeMsg.textContent = '';
+      visitorName = '';
+      stickerArea.innerHTML = '';
+    }
+
+    function startApp(name) {
+      visitorName = name;
+      welcomeMsg.textContent = `Tell me the truth😉, ${name}!`;
+      nameOverlay.style.display = 'none';
+      mainContent.classList.remove('hidden');
+      setNoBtnPosition();
+    }
+
+    function getYesClickers() {
+      const data = localStorage.getItem('yesClickers');
+      return data ? JSON.parse(data) : [];
+    }
+
+    function addYesClicker(name) {
+      let yesClickers = getYesClickers();
+      yesClickers.push(name);
+      localStorage.setItem('yesClickers', JSON.stringify(yesClickers));
+      return yesClickers.length;
+    }
+    function renderYesClickersList(name) {
+      if (name !== creatorName) {
+        yesClickersList.classList.add('hidden');
+        yesClickersList.textContent = '';
+        return;
+      }
+      const clickers = getYesClickers();
+      if (clickers.length === 0) {
+        yesClickersList.classList.add('hidden');
+        yesClickersList.textContent = '';
+        return;
+      }
+      yesClickersList.classList.remove('hidden');
+      yesClickersList.innerHTML = '<strong>Who clicked YES:</strong><br>' + clickers.map((n, i) => `${i + 1}. ${n}`).join('<br>');
+    }
+
+    submitNameBtn.addEventListener('click', () => {
+      const name = userNameInput.value.trim();
+      if (name.length > 0) {
+        startApp(name);
+      } else {
+        alert('Please enter your name before continuing.');
+        userNameInput.focus();
+      }
+    });
+
+    userNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        submitNameBtn.click();
+      }
+    });
+
+    noBtn.addEventListener('mouseover', function() {
+      const maxX = centerDiv.offsetWidth - noBtn.offsetWidth;
+      const maxY = centerDiv.offsetHeight - noBtn.offsetHeight;
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      noBtn.style.left = randomX + 'px';
+      noBtn.style.top = randomY + 'px';
+    });
+
+    // Disable click on No button to make it non-clickable while allowing movement
+    noBtn.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+
+    yesBtn.addEventListener('click', function() {
+      const totalYesClicks = addYesClicker(visitorName);
+      centerDiv.classList.add('hidden');
+      thanksMsg.classList.remove('hidden');
+      finalMsg.textContent = 'I Know That You Love Me, Love you too! ❤️';
+      clickCountMsg.textContent = `You and others have clicked YES ${totalYesClicks} time(s).`;
+      renderYesClickersList(visitorName);
+      stickerArea.innerHTML = boyGirlSticker();
+      showFallingHearts();
+    });
+
+    resetBtn.addEventListener('click', showNameOverlay);
+
+    window.addEventListener('load', showNameOverlay);
+
+    function showFallingHearts() {
+      heartsContainer.innerHTML = '';
+      for (let i = 0; i < 24; i++) {
+        const left = Math.random() * 94; // percent, stay within screen
+        const size = 24 + Math.random() * 24; // px
+        const delay = Math.random() * 2.8; // seconds
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = left + 'vw';
+        heart.style.width = size + 'px';
+        heart.style.height = size + 'px';
+        heart.style.animationDelay = delay + 's';
+        heart.innerHTML = `
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 29S2 19 2 10a7 7 0 0 1 14 0 7 7 0 0 1 14 0c0 9-14 19-14 19z" fill="#fa86b4"/>
+        </svg>`;
+        heartsContainer.appendChild(heart);
+        setTimeout(() => {
+          heart.style.opacity = 0;
+        }, 3200 + delay * 1000);
+      }
+      setTimeout(() => {
+        heartsContainer.innerHTML = '';
+      }, 6000);
+    }
+
+    // Paste your own gif in src below for realistic boy!
+    function boyGirlSticker() {
+      return `<img src="https://media.tenor.com/qGSeUrlS1qkAAAAi/sending-lots-of-love-sending-love.gif"
+        alt="animated boy giving heart to girl"
+        id="thankSticker"
+        style="max-width:210px; height:130px;" />`;
+    }
+  </script>
+</body>
+</html>
